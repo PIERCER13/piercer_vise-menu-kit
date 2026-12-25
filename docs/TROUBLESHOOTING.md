@@ -12,9 +12,16 @@ frame_gen_compat = off
 ```
 Feche e abra o VODKA de novo. *(Quando quiser usar Frame Generation / upscaler de volta, volte para `auto`.)*
 
-## 2. Cliquei no meu menu `on_hud` e clicou no jogo por baixo
-O `vise.ui.on_hud` não captura clique de mouse.  
-**Como resolver:** coloque os botões clicáveis dentro de `kit.registerMenu(...)` (abre com `Insert` ou `F4`), ou controle o `on_hud` só por teclado/controle.
+## 2. O menu `ui.on_menu` não abre ao apertar `Insert` (ou os cliques não funcionam)
+No código-fonte do VISE 0.9.x (`core_dll.cpp` e `dx12_imgui_overlay.cpp`), quando o plugin **`vise-menu.asi`** está ativo em `plugins/`, o VISE desliga o toggle do overlay DX12 ImGui (`enable_insert_toggle = !vise_menu_loaded` e `enable_f2_toggle = false`):
+```text
+[INFO] DX12 ImGui overlay installed (Insert toggle yielded to vise-menu.asi)
+```
+Com `overlay.visible()` sempre `false`, o `ImGui_ImplWin32_WndProcHandler` nunca recebe cliques de mouse e nenhum callback `vise.ui.on_menu` é disparado.
+
+**Como resolver:**
+- Se você quer **cliques reais de mouse em janelas ImGui Luau (`ui.on_menu`)**, desative temporariamente `plugins\vise-menu.asi` (renomeie para `vise-menu.asi.disabled`) e reinicie o runner — aí o `Insert` abre o overlay DX12 ImGui nativo com mouse 100% clicável.
+- Se você precisa manter o `vise-menu.asi` ativo, use o menu em `ui.on_hud` controlado por **teclado/controle** (pois `on_hud` não possui captura de mouse no VISE).
 
 ## 3. O cursor do mouse ficou solto na tela depois de fechar o menu
 - Aperte **`Insert`** (ou **`F4`**) duas vezes para o `vise-menu` devolver o foco pro jogo.
