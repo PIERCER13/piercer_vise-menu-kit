@@ -4,7 +4,7 @@ setlocal EnableDelayedExpansion
 set "ROOT=%~dp0"
 
 echo ==================================================
-echo   Piercer VISE Menu Kit - Instalador (v1.0.1)
+echo   Piercer VISE Menu Kit - Instalador (v1.0.2)
 echo ==================================================
 echo.
 set /p "RUNNER=Cole o caminho da pasta do seu runner VISE / VODKA: "
@@ -24,7 +24,7 @@ if not exist "%RUNNER%" (
 if not exist "%RUNNER%\scripts\lib" mkdir "%RUNNER%\scripts\lib"
 
 echo.
-echo [1/3] Verificando scripts antigos / conflitantes...
+echo [1/4] Verificando scripts antigos / conflitantes...
 set "DISABLED=0"
 for %%F in (
     "scripts\fz_menu_kit_demo.luau"
@@ -40,7 +40,27 @@ for %%F in (
 if "!DISABLED!"=="0" echo   - Nenhum conflito encontrado.
 
 echo.
-echo [2/3] Instalando piercer_menu_kit.luau (versao principal)...
+echo [2/4] Verificando plugins\vise-menu.asi...
+if exist "%RUNNER%\plugins\vise-menu.asi" (
+    echo   [AVISO] O plugin plugins\vise-menu.asi esta ativo.
+    echo   No VISE 0.9.x, quando vise-menu.asi esta carregado, a tecla Insert e entregue
+    echo   a ele e os menus Luau clicaveis ^(vise.ui.on_menu^) nao abrem nem recebem cliques.
+    set /p "DIS_VM=Desativar plugins\vise-menu.asi ^(renomear para .disabled^) para liberar cliques no Insert? (S/n): "
+    if /I not "!DIS_VM!"=="n" (
+        move /Y "%RUNNER%\plugins\vise-menu.asi" "%RUNNER%\plugins\vise-menu.asi.disabled" >nul
+        echo   - OK: plugins\vise-menu.asi renomeado para vise-menu.asi.disabled
+        echo     ^(Para reativar depois, basta renomear de volta para vise-menu.asi.^)
+    ) else (
+        echo   - Mantido ativo. Use ui.on_hud com teclado/controle enquanto vise-menu.asi estiver ligado.
+    )
+) else if exist "%RUNNER%\plugins\vise-menu.asi.disabled" (
+    echo   - OK: plugins\vise-menu.asi ja esta desativado ^(.disabled^). Cliques no Insert liberados!
+) else (
+    echo   - plugins\vise-menu.asi nao encontrado ^(sem conflito^).
+)
+
+echo.
+echo [3/4] Instalando piercer_menu_kit.luau ^(versao principal^)...
 copy /Y "%ROOT%scripts\lib\piercer_menu_kit.luau" "%RUNNER%\scripts\lib\piercer_menu_kit.luau" >nul
 echo   - OK: scripts\lib\piercer_menu_kit.luau
 
@@ -57,10 +77,20 @@ if /I "%DEMO%"=="s" (
 )
 
 echo.
-echo [3/3] Dica importante:
-echo   - Mantenha sempre apenas o piercer_menu_kit.luau como biblioteca ativa.
-echo   - Se o menu DX12 nao aparecer no VODKA, coloque "frame_gen_compat = off" no vise.ini.
+echo [4/4] Verificando vise.ini...
+if exist "%RUNNER%\vise.ini" (
+    findstr /I /C:"frame_gen_compat = off" "%RUNNER%\vise.ini" >nul
+    if errorlevel 1 (
+        echo   [DICA] Se o menu DX12 nao aparecer no VODKA, coloque "frame_gen_compat = off" no vise.ini.
+    ) else (
+        echo   - OK: frame_gen_compat = off ja configurado no vise.ini.
+    )
+) else (
+    echo   - vise.ini nao encontrado na raiz do runner.
+)
+
 echo.
-echo Pronto! No jogo, aperte Insert ou F4 para abrir o menu clicavel.
+echo Pronto! Reinicie o VODKA e aperte Insert no jogo para abrir o menu clicavel.
+echo Evite usar F6 como atalho de HUD no VODKA ^(conflita com o cursor do launcher^; prefira F3^).
 echo Discord: https://discord.gg/framezerodevelopment  ^|  Loja: https://framezero.store
 pause

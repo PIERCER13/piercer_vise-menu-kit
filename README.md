@@ -46,7 +46,8 @@ piercer_vise-menu-kit/
 
 ## Requirements
 
-- **VISE 0.9.x** with `vise-luau.asi` and `vise-menu.asi` active in your runner (tested on VODKA).
+- **VISE 0.9.x** with `vise-luau.asi` active in your runner (tested on VODKA).
+- **For real mouse clicks (`Insert` → `ui.on_menu`):** disable `plugins\vise-menu.asi` (rename it to `vise-menu.asi.disabled`). `install.cmd` detects this automatically and offers to disable it for you. *(In VISE 0.9.x, while `vise-menu.asi` is loaded, `Insert` is yielded to it and the DX12 ImGui overlay for `ui.on_menu` never opens.)*
 - If the DX12 overlay does not show up on VODKA, check `frame_gen_compat = off` in `vise.ini` (see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)).
 
 ---
@@ -56,14 +57,16 @@ piercer_vise-menu-kit/
 ### Quick way (Windows)
 Double-click **`install.cmd`** and paste your runner folder path (e.g. `C:\...\vodka-win64`). It will:
 1. Detect and disable older/conflicting scripts (backed up as `.disabled`).
-2. Install `scripts\lib\piercer_menu_kit.luau`.
-3. Optionally install the `fz_menu_kit.luau` redirect shim (so legacy scripts automatically route to our fixed kit) and the demo script.
+2. Detect `plugins\vise-menu.asi` and offer to disable it (`.disabled`) so `Insert` opens clickable `ui.on_menu` windows.
+3. Install `scripts\lib\piercer_menu_kit.luau`, the optional `fz_menu_kit.luau` redirect shim, and the demo script.
+4. Check `frame_gen_compat = off` in `vise.ini`.
 
 ### Manual
 1. Remove or rename to `.disabled` any older/broken helper in `scripts\` or `scripts\lib\`.
-2. Copy `scripts/lib/piercer_menu_kit.luau` into `<runner>/scripts/lib/`.
-3. *(Optional)* Copy `scripts/examples/piercer_menu_kit_demo.luau` into `<runner>/scripts/` to test right away.
-4. In-game, press **`Insert`** or **`F4`** — your window opens with proper mouse clicks and cursor handling.
+2. Rename `plugins\vise-menu.asi` to `plugins\vise-menu.asi.disabled` if you want clickable mouse support in `ui.on_menu` on `Insert`.
+3. Copy `scripts/lib/piercer_menu_kit.luau` into `<runner>/scripts/lib/`.
+4. *(Optional)* Copy `scripts/examples/piercer_menu_kit_demo.luau` into `<runner>/scripts/` to test right away.
+5. Restart VODKA and press **`Insert`** in-game — your window opens with proper mouse clicks and cursor handling.
 
 ---
 
@@ -111,7 +114,8 @@ end, { w = 480, h = 240, theme = "framezero" })
 
 ## Things learned testing on VODKA
 
-- **`on_hud` vs `on_menu`:** Keep `ui.on_hud` for visual HUDs or keyboard/controller menus. Whenever you need real mouse clicks and clean cursor release, use `ui.on_menu`.
+- **`on_hud` vs `on_menu`:** Keep `ui.on_hud` for visual HUDs or keyboard/controller menus. Whenever you need real mouse clicks and clean cursor release, use `ui.on_menu` (with `plugins\vise-menu.asi` disabled).
+- **Avoid `F6` on VODKA:** The VODKA launcher binds `F6` internally, which can leave the cursor loose on screen when closing a HUD. Prefer `F3` (or another free hotkey) for HUD toggles.
 - **`hide_cursor = true` in `vise.ini`:** Only hides the OS cursor while a **controller** is active; touching mouse or keyboard restores it.
 - **`vise-vfs` add-on cap:** VISE registers at most **1,024 add-on `.zcd` files** per session.
 

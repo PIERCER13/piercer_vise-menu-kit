@@ -24,7 +24,8 @@ Com `overlay.visible()` sempre `false`, o `ImGui_ImplWin32_WndProcHandler` nunca
 - Se você precisa manter o `vise-menu.asi` ativo, use o menu em `ui.on_hud` controlado por **teclado/controle** (pois `on_hud` não possui captura de mouse no VISE).
 
 ## 3. O cursor do mouse ficou solto na tela depois de fechar o menu
-- Aperte **`Insert`** (ou **`F4`**) duas vezes para o `vise-menu` devolver o foco pro jogo.
+- **Evite `F6` no VODKA:** o próprio launcher VODKA usa `F6` internamente e desbloqueia o cursor do mouse. Troque a tecla de abrir/fechar HUDs para **`F3`** (ou use `Esc` para fechar).
+- Se o cursor ficar solto com o `ui.on_menu` aberto, aperte **`Insert`** novamente para o overlay DX12 ImGui devolver o foco ao jogo.
 - Lembre que `hide_cursor = true` no `vise.ini` só esconde o cursor enquanto você joga no **controle**; ao encostar no mouse ou teclado ele volta a aparecer.
 
 ## 4. `Luau execution budget exceeded (120000 steps)` no `vise.log`
