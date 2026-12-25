@@ -11,7 +11,7 @@
 
 local M = {}
 
-M.VERSION = "1.0.1"
+M.VERSION = "1.1.0"
 M.AUTHOR = "Piercer"
 
 -- Built-in themes: Piercer (default), Framezero, and Vice (GTA VI sunset).
@@ -154,6 +154,84 @@ end
 -- Fast ASCII-friendly normalization.
 function M.normalizeAscii(s: string): string
     return (string.lower(tostring(s or "")):gsub("[_%-]", " "))
+end
+
+-- ============================================================================
+-- Native HUD Mouse Bridge (requires plugins/piercer-mouse-bridge.asi)
+-- Gives ANY `ui.on_hud` menu real mouse hover, clicks, and custom cursor
+-- without disabling `vise-menu.asi`.
+-- ============================================================================
+local mouseState = {
+    x = 0,
+    y = 0,
+    w = 1920,
+    h = 1080,
+    lmb = false,
+    click = false,
+    rclick = false,
+    seen = false,
+    active = false,
+}
+
+if vise and vise.events and vise.events.on then
+    pcall(vise.events.on, "piercer_mouse", function(p)
+        if type(p) ~= "table" then return end
+        mouseState.x = tonumber(p.x) or mouseState.x
+        mouseState.y = tonumber(p.y) or mouseState.y
+        mouseState.w = math.max(1, tonumber(p.w) or mouseState.w)
+        mouseState.h = math.max(1, tonumber(p.h) or mouseState.h)
+        mouseState.lmb = p.lmb == true
+        if p.click == true then mouseState.click = true end
+        if p.rclick == true then mouseState.rclick = true end
+        mouseState.seen = true
+    end)
+end
+
+function M.setMouseActive(on: boolean)
+    if mouseState.active == on then return end
+    mouseState.active = on
+    if not on then
+        mouseState.click = false
+        mouseState.rclick = false
+    end
+    if vise and vise.events and vise.events.emit then
+        pcall(vise.events.emit, "piercer_mouse_mode", on)
+    end
+end
+
+function M.getMouse(vw: number?, vh: number?)
+    local tw = vw or mouseState.w
+    local th = vh or mouseState.h
+    return {
+        x = mouseState.x * (tw / mouseState.w),
+        y = mouseState.y * (th / mouseState.h),
+        lmb = mouseState.lmb,
+        click = mouseState.click,
+        rclick = mouseState.rclick,
+        seen = mouseState.seen,
+    }
+end
+
+function M.consumeClicks(): (boolean, boolean)
+    local c, r = mouseState.click, mouseState.rclick
+    mouseState.click = false
+    mouseState.rclick = false
+    return c, r
+end
+
+function M.hitBox(mx: number, my: number, x: number, y: number, w: number, h: number): boolean
+    return mx >= x and mx <= (x + w) and my >= y and my <= (y + h)
+end
+
+function M.drawCursor(ui: any, vw: number?, vh: number?)
+    if not mouseState.seen or not ui then return end
+    local m = M.getMouse(vw, vh)
+    local cx, cy = m.x, m.y
+    ui.draw_rect(cx - 2, cy - 2, 10, 10, 0.06, 0.05, 0.10, 0.9, 5)
+    ui.draw_line(cx, cy, cx + 14, cy + 10, 0.70, 0.59, 1.0, 1, 2.2)
+    ui.draw_line(cx, cy, cx + 4, cy + 16, 0.70, 0.59, 1.0, 1, 2.2)
+    ui.draw_line(cx + 4, cy + 16, cx + 14, cy + 10, 0.96, 0.96, 0.98, 1, 1.6)
+    ui.draw_rect(cx - 1, cy - 1, 4, 4, 0.96, 0.96, 0.98, 1, 2)
 end
 
 return M

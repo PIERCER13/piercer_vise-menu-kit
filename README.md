@@ -28,15 +28,19 @@ I built this kit to solve those once and for all across my own scripts and **Fra
 
 ```text
 piercer_vise-menu-kit/
-├── install.cmd                          # 1-click installer (auto-disables conflicting files)
+├── install.cmd                          # 1-click installer (installs .asi plugin + Luau lib)
 ├── README.md                            # English docs
 ├── README.pt-BR.md                      # Portuguese docs
+├── plugins/
+│   └── piercer-mouse-bridge.asi         # Native C++ VISE plugin (ABI 1.3): real mouse X/Y & clicks in ui.on_hud!
+├── src/
+│   └── piercer_mouse_bridge.cpp         # Open-source C++ source for the plugin
 ├── docs/
-│   ├── ARCHITECTURE.md                  # Why on_hud can't click & how the queue works
-│   └── TROUBLESHOOTING.md               # Quick fixes (vise.ini, cursor, .zcd cap)
+│   ├── ARCHITECTURE.md                  # Why on_hud can't click natively & how the kit solves it
+│   └── TROUBLESHOOTING.md               # Quick fixes (vise.ini, cursor, VODKA F6, .zcd cap)
 └── scripts/
     ├── lib/
-    │   ├── piercer_menu_kit.luau        # Main library (piercer, framezero & vice themes)
+    │   ├── piercer_menu_kit.luau        # Main library (HUD Mouse + ImGui + ChunkedLoader)
     │   └── fz_menu_kit.luau             # Optional redirect shim for legacy scripts
     └── examples/
         └── piercer_menu_kit_demo.luau   # Working example with pagination & chunked loading
@@ -100,7 +104,33 @@ end, { w = 480, h = 240, theme = "framezero" })
 
 ---
 
+## New in v1.1.0: Real mouse clicks in ANY `ui.on_hud` menu (without disabling `vise-menu.asi`)
+
+**VISE 0.9.x** does not expose mouse X/Y coordinates to Luau (`vise.input`). To solve this cleanly at the root, the kit now ships **`plugins/piercer-mouse-bridge.asi`** (a native C++ plugin built on VISE's official ABI 1.3 event bus, full source in `src/piercer_mouse_bridge.cpp`):
+
+```luau
+local kit = require("piercer_menu_kit")
+
+-- When your HUD opens (e.g. F3), enable the mouse bridge:
+kit.setMouseActive(true)
+
+-- In on_tick: read real cursor coordinates, hover & clicks!
+local w, h = vise.ui.viewport_size()
+local m = kit.getMouse(w, h)
+local clicked, rclicked = kit.consumeClicks()
+if clicked and kit.hitBox(m.x, m.y, 100, 100, 220, 40) then
+    -- Button clicked right inside ui.on_hud!
+end
+
+-- In on_hud: draw the crisp neon cursor over your menu:
+kit.drawCursor(vise.ui, w, h)
+```
+
+---
+
 ## Functions
+
+- **`kit.setMouseActive(on)` / `kit.getMouse(vw?, vh?)` / `kit.consumeClicks()` / `kit.hitBox(...)` / `kit.drawCursor(ui, vw?, vh?)`** — Real mouse hover, clicks, and cursor rendering inside any `ui.on_hud` menu via `piercer-mouse-bridge.asi`, while keeping `vise-menu.asi` active!
 
 - **`kit.registerMenu(title, drawFn, opts?)`** — Registers a styled ImGui window inside `vise.ui.on_menu` with balanced `push_color`/`pop_color`. Built-in themes: `"piercer"`, `"framezero"`, `"vice"`, or a custom color table.
 - **`kit.enqueue(action, payload?)`** — Pushes a button click from UI code into the tick queue.
