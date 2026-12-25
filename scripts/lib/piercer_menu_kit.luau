@@ -227,11 +227,10 @@ function M.drawCursor(ui: any, vw: number?, vh: number?)
     if not mouseState.seen or not ui then return end
     local m = M.getMouse(vw, vh)
     local cx, cy = m.x, m.y
-    ui.draw_rect(cx - 2, cy - 2, 10, 10, 0.06, 0.05, 0.10, 0.9, 5)
-    ui.draw_line(cx, cy, cx + 14, cy + 10, 0.70, 0.59, 1.0, 1, 2.2)
-    ui.draw_line(cx, cy, cx + 4, cy + 16, 0.70, 0.59, 1.0, 1, 2.2)
-    ui.draw_line(cx + 4, cy + 16, cx + 14, cy + 10, 0.96, 0.96, 0.98, 1, 1.6)
-    ui.draw_rect(cx - 1, cy - 1, 4, 4, 0.96, 0.96, 0.98, 1, 2)
+    ui.draw_line(cx, cy, cx + 13, cy + 9, 0.96, 0.96, 0.99, 1, 2.0)
+    ui.draw_line(cx, cy, cx + 4, cy + 15, 0.96, 0.96, 0.99, 1, 2.0)
+    ui.draw_line(cx + 4, cy + 15, cx + 7, cy + 10, 0.70, 0.59, 1.0, 1, 1.8)
+    ui.draw_line(cx + 7, cy + 10, cx + 13, cy + 9, 0.70, 0.59, 1.0, 1, 1.8)
 end
 
 return M
